@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 9.0.x
+    - name: Restore dependencies
+      run: dotnet restore services/api/Theta.API
+    - name: Build
+      run: dotnet build services/api/Theta.API --no-restore
+    - name: Test
+      run: dotnet test services/api/Theta.Tests/Theta.Tests.csproj --no-build --verbosity normal
+
+  frontend-check:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 18
+        cache: 'npm'
+        cache-dependency-path: apps/web/package-lock.json
+    - name: Install dependencies
+      working-directory: apps/web
+      run: npm ci
+    - name: Lint
+      working-directory: apps/web
+      run: npm run lint
