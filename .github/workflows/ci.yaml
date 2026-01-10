@@ -14,7 +14,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 9.0.x
+        dotnet-version: 8.0.x
     - name: Restore dependencies
       run: dotnet restore services/api/Theta.API
     - name: Build
@@ -38,3 +38,38 @@ jobs:
     - name: Lint
       working-directory: apps/web
       run: npm run lint
+    - name: Typecheck
+      working-directory: apps/web
+      run: npm run typecheck
+    - name: Unit tests
+      working-directory: apps/web
+      run: npm run test
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend-test, frontend-check]
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 18
+        cache: 'npm'
+        cache-dependency-path: apps/web/package-lock.json
+    - name: Install dependencies
+      working-directory: apps/web
+      run: npm ci
+    - name: Start API and DB
+      run: docker compose -f infra/docker-compose.yml up -d
+    - name: Install Playwright Browsers
+      working-directory: apps/web
+      run: npx playwright install --with-deps
+    - name: Run Playwright
+      working-directory: apps/web
+      run: npx playwright test
+    - name: Upload Playwright Report
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: playwright-report
+        path: apps/web/playwright-report

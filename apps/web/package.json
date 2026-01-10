@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest",
+    "typecheck": "tsc --noEmit",
     "test:ui": "vitest --ui"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4.2.1",
+    "@axe-core/playwright": "^4.10.1",
     "autoprefixer": "^10.4.16",
     "eslint": "^9",
     "eslint-config-next": "^13.5.6",

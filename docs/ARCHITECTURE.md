@@ -7,7 +7,7 @@ THETA uses a modern Monorepo structure separating the specific concerns of the r
 graph TD
     Client[Next.js Web App] -->|REST/JSON| API[NET 8 Web API]
     API -->|EF Core| DB[(PostgreSQL)]
-    API -->|SDK| Stripe[Stripe Payments]
+    API -->|SDK| Stripe[Stripe Payments (flagged)]
     API -->|Validation| Moderation[Chat Rules Engine]
     Client -->|E2E Tests| Playwright
     API -->|Integration Tests| Testcontainers
@@ -15,12 +15,12 @@ graph TD
 
 ## Frontend Architecture (`apps/web`)
 - **Framework**: Next.js 14 (App Router).
-- **State**: React Query (Server State), Zustand (Client State).
+- **State**: React Query (Server State).
 - **Styling**: Tailwind CSS + Shadcn UI.
 - **Key Components**:
   - `AppShell`: Layout wrapper for Auth/Nav.
-  - `ChatWindow`: Real-time optimistic UI for messaging.
-  - `TripCard`: Reusable display for travel requests.
+  - `ChatWindow`: Messenger UI with moderation.
+  - `ExplorePage`: Public trip feed with filters.
 
 ## Backend Architecture (`services/api`)
 Follows **Clean Architecture** principles:
@@ -30,7 +30,7 @@ Follows **Clean Architecture** principles:
 2.  **Theta.Application**: Interfaces, DTOs, and Business Logic.
     *   `IMatchService`, `IChatService`.
 3.  **Theta.Infrastructure**: Implementation of interfaces, DB access, External Services.
-    *   `ApplicationDbContext`, `StripePaymentService`.
+    *   `ApplicationDbContext`, `PaymentService`.
 4.  **Theta.API**: Presentation layer, Controllers, Middleware.
     *   `AuthController`, `TripsController`.
 

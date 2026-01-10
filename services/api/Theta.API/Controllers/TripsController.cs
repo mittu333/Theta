@@ -25,6 +25,20 @@ public class TripsController : ControllerBase
         return Ok(await _tripService.GetTripsAsync(userId));
     }
 
+    [AllowAnonymous]
+    [HttpGet("public")]
+    public async Task<ActionResult<PaginatedResult<PublicTripDto>>> GetPublicTrips(
+        [FromQuery] string? from,
+        [FromQuery] string? to,
+        [FromQuery] DateTime? start,
+        [FromQuery] DateTime? end,
+        [FromQuery] string? sort,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 12)
+    {
+        return Ok(await _tripService.GetPublicTripsAsync(from, to, start, end, page, pageSize, sort));
+    }
+
     [HttpGet("{id}")]
     public async Task<ActionResult<TripDto>> GetTrip(int id)
     {

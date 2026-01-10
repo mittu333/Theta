@@ -9,6 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { fetchFromApi } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSearchParams } from "next/navigation";
 // import { login } from "@/lib/auth"; // TODO: Implement auth lib
 
 const schema = z.object({
@@ -17,6 +18,7 @@ const schema = z.object({
 });
 
 export default function LoginPage() {
+    const searchParams = useSearchParams();
     const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof schema>>({
         resolver: zodResolver(schema),
     });
@@ -28,7 +30,11 @@ export default function LoginPage() {
                 method: 'POST',
                 body: JSON.stringify(data),
             });
-            login(response.token, response.user);
+            login(response.token, response.refreshToken, {
+                id: response.id,
+                name: response.fullName,
+                email: response.email,
+            }, searchParams.get("redirect") || undefined);
         } catch (error: any) {
             console.error("Login failed:", error.message);
         }

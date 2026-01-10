@@ -9,10 +9,12 @@ namespace Theta.Infrastructure.Services;
 public class MatchService : IMatchService
 {
     private readonly ApplicationDbContext _context;
+    private readonly IPaymentService _paymentService;
 
-    public MatchService(ApplicationDbContext context)
+    public MatchService(ApplicationDbContext context, IPaymentService paymentService)
     {
         _context = context;
+        _paymentService = paymentService;
     }
 
     public async Task<List<MatchDto>> GetMatchesAsync(string userId)
@@ -98,8 +100,11 @@ public class MatchService : IMatchService
         match.AcceptedAt = DateTime.UtcNow;
 
         // Create Chat
-        var chat = new Chat { MatchId = match.Id };
-        _context.Chats.Add(chat);
+        if (!await _context.Chats.AnyAsync(c => c.MatchId == match.Id))
+        {
+            var chat = new Chat { MatchId = match.Id };
+            _context.Chats.Add(chat);
+        }
 
         await _context.SaveChangesAsync();
     }
@@ -112,4 +117,65 @@ public class MatchService : IMatchService
         match.Status = "Rejected";
         await _context.SaveChangesAsync();
     }
+
+    public async Task CancelMatchAsync(int matchId, string userId)
+    {
+        var match = await _context.Matches.Include(m => m.Trip).FirstOrDefaultAsync(m => m.Id == matchId);
+        if (match == null) throw new Exception("Match not found");
+        if (match.Trip.UserId != userId && match.CompanionId != userId) throw new Exception("Access denied");
+
+        match.Status = "Cancelled";
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task CompleteMatchAsync(int matchId, string userId)
+    {
+        var match = await _context.Matches.Include(m => m.Trip).FirstOrDefaultAsync(m => m.Id == matchId);
+        if (match == null) throw new Exception("Match not found");
+        if (match.Trip.UserId != userId && match.CompanionId != userId) throw new Exception("Access denied");
+
+        match.Status = "Completed";
+        match.CompletedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task UnlockContactAsync(int matchId, string userId)
+    {
+        var match = await _context.Matches.Include(m => m.Trip).FirstOrDefaultAsync(m => m.Id == matchId);
+        if (match == null) throw new Exception("Match not found");
+        if (match.Trip.UserId != userId && match.CompanionId != userId) throw new Exception("Access denied");
+        if (match.Status != "Accepted") throw new Exception("Match must be accepted");
+
+        await _paymentService.UseCreditAsync(userId, matchId);
+    }
+
+    public async Task<MatchContactDto> GetMatchContactAsync(int matchId, string userId, bool contactUnlockEnabled)
+    {
+        var match = await _context.Matches
+            .Include(m => m.Trip)
+            .ThenInclude(t => t.User)
+            .Include(m => m.Companion)
+            .FirstOrDefaultAsync(m => m.Id == matchId);
+        if (match == null) throw new Exception("Match not found");
+
+        if (match.Trip.UserId != userId && match.CompanionId != userId) throw new Exception("Access denied");
+
+        if (contactUnlockEnabled)
+        {
+            var unlocked = await _context.ContactUnlocks.AnyAsync(u => u.MatchId == matchId && u.UnlockedByUserId == userId);
+            if (!unlocked) throw new Exception("Contact not unlocked");
+        }
+
+        var otherUser = match.Trip.UserId == userId ? match.Companion : match.Trip.User;
+        var profile = await _context.UserProfiles.FirstOrDefaultAsync(p => p.UserId == otherUser.Id);
+
+        return new MatchContactDto
+        {
+            MatchId = matchId,
+            ContactName = otherUser.FullName,
+            ContactEmail = otherUser.Email,
+            ContactPhone = profile?.ContactPhone
+        };
+    }
+
 }

@@ -13,26 +13,23 @@ public class PaymentService : IPaymentService
 {
     private readonly ApplicationDbContext _context;
     private readonly IConfiguration _configuration;
-    private readonly ICurrentUserService _currentUser;
 
-    public PaymentService(ApplicationDbContext context, IConfiguration configuration, ICurrentUserService currentUser)
+    public PaymentService(ApplicationDbContext context, IConfiguration configuration)
     {
         _context = context;
         _configuration = configuration;
-        _currentUser = currentUser;
         StripeConfiguration.ApiKey = _configuration["StripeSettings:SecretKey"];
     }
 
-    public async Task<PaymentSessionDto> CreateUnlockSessionAsync(string userId, UnlockContactDto request)
+    public async Task<PaymentSessionDto> CreateCheckoutSessionAsync(string userId, CreateCheckoutDto request)
     {
-        var match = await _context.Matches
-            .Include(m => m.Trip)
-            .FirstOrDefaultAsync(m => m.Id == request.MatchId);
-
-        if (match == null) throw new Exception("Match not found");
+        var bundleSize = request.BundleSize;
+        if (bundleSize != 3 && bundleSize != 5 && bundleSize != 10)
+            throw new Exception("Invalid bundle size");
 
         var domain = _configuration["StripeSettings:Domain"] ?? "http://localhost:3000";
-        
+        var unitAmount = GetBundlePrice(bundleSize);
+
         var options = new SessionCreateOptions
         {
             PaymentMethodTypes = new List<string> { "card" },
@@ -42,38 +39,34 @@ public class PaymentService : IPaymentService
                 {
                     PriceData = new SessionLineItemPriceDataOptions
                     {
-                        UnitAmount = 500, // $5.00 fixed fee for unlock? Or percentage of offer? 
-                                          // Super Prompt says "Commission model". Let's assume standard unlock fee for now or 10% of offer.
-                                          // Let's use fixed $10.00 for MVP simplicity as per "reasonable product decisions".
+                        UnitAmount = unitAmount,
                         Currency = "usd",
                         ProductData = new SessionLineItemPriceDataProductDataOptions
                         {
-                            Name = "Unlock Contact Info",
+                            Name = $"THETA Contact Credits ({bundleSize})",
                         },
                     },
                     Quantity = 1,
                 },
             },
             Mode = "payment",
-            SuccessUrl = $"{domain}/app/matches/{match.Id}?success=true",
-            CancelUrl = $"{domain}/app/matches/{match.Id}?canceled=true",
+            SuccessUrl = $"{domain}/app/matches?success=true",
+            CancelUrl = $"{domain}/app/matches?canceled=true",
             Metadata = new Dictionary<string, string>
             {
-                { "unlock_match_id", match.Id.ToString() },
-                { "unlock_user_id", userId }
+                { "credits_bundle_size", bundleSize.ToString() },
+                { "buyer_user_id", userId }
             }
         };
 
         var service = new SessionService();
         Session session = await service.CreateAsync(options);
 
-        // Record pending payment
         var payment = new Payment
         {
             UserId = userId,
-            MatchId = match.Id,
             StripeSessionId = session.Id,
-            Amount = 10.00m,
+            Amount = unitAmount / 100m,
             Currency = "USD",
             Status = "Pending"
         };
@@ -95,45 +88,101 @@ public class PaymentService : IPaymentService
                 var session = stripeEvent.Data.Object as Session;
                 if (session == null) return;
 
-                // Fulfill the purchase
-                await FulfillUnlock(session);
+                await FulfillCredits(session);
             }
         }
         catch (StripeException e)
         {
-            // log error
             Console.WriteLine(e.Message);
             throw;
         }
     }
 
-    private async Task FulfillUnlock(Session session)
+    public async Task EnsureWalletAsync(string userId)
     {
-        var payment = await _context.Payments.FirstOrDefaultAsync(p => p.StripeSessionId == session.Id);
-        if (payment != null)
+        var wallet = await _context.CreditWallets.FirstOrDefaultAsync(w => w.UserId == userId);
+        if (wallet == null)
         {
-            payment.Status = "Succeeded";
-            payment.StripePaymentIntentId = session.PaymentIntentId;
-
-            if (session.Metadata.TryGetValue("unlock_match_id", out var matchIdStr) &&
-                session.Metadata.TryGetValue("unlock_user_id", out var userId))
+            _context.CreditWallets.Add(new CreditWallet
             {
-                if (int.TryParse(matchIdStr, out var matchId))
-                {
-                    // Create Unlock Record
-                    if (!await _context.ContactUnlocks.AnyAsync(u => u.MatchId == matchId && u.UnlockedByUserId == userId))
-                    {
-                        var unlock = new ContactUnlock
-                        {
-                            MatchId = matchId,
-                            UnlockedByUserId = userId,
-                            UnlockedAt = DateTime.UtcNow
-                        };
-                        _context.ContactUnlocks.Add(unlock);
-                    }
-                }
-            }
+                UserId = userId,
+                Balance = 0,
+                UpdatedAt = DateTime.UtcNow
+            });
             await _context.SaveChangesAsync();
         }
+    }
+
+    public async Task<int> GetCreditBalanceAsync(string userId)
+    {
+        var wallet = await _context.CreditWallets.FirstOrDefaultAsync(w => w.UserId == userId);
+        return wallet?.Balance ?? 0;
+    }
+
+    public async Task UseCreditAsync(string userId, int matchId)
+    {
+        await EnsureWalletAsync(userId);
+        var wallet = await _context.CreditWallets.FirstOrDefaultAsync(w => w.UserId == userId);
+        if (wallet == null || wallet.Balance <= 0) throw new Exception("Insufficient credits");
+
+        if (!await _context.ContactUnlocks.AnyAsync(u => u.MatchId == matchId && u.UnlockedByUserId == userId))
+        {
+            wallet.Balance -= 1;
+            wallet.UpdatedAt = DateTime.UtcNow;
+            _context.CreditTransactions.Add(new CreditTransaction
+            {
+                UserId = userId,
+                Delta = -1,
+                Reason = "ContactUnlock",
+                MetadataJson = $"{{\"matchId\":{matchId}}}"
+            });
+            _context.ContactUnlocks.Add(new ContactUnlock
+            {
+                MatchId = matchId,
+                UnlockedByUserId = userId,
+                UnlockedAt = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    private async Task FulfillCredits(Session session)
+    {
+        var payment = await _context.Payments.FirstOrDefaultAsync(p => p.StripeSessionId == session.Id);
+        if (payment == null || payment.Status == "Succeeded") return;
+
+        payment.Status = "Succeeded";
+        payment.StripePaymentIntentId = session.PaymentIntentId ?? string.Empty;
+
+        if (session.Metadata.TryGetValue("buyer_user_id", out var userId) &&
+            session.Metadata.TryGetValue("credits_bundle_size", out var bundleStr) &&
+            int.TryParse(bundleStr, out var bundleSize))
+        {
+            await EnsureWalletAsync(userId);
+            var wallet = await _context.CreditWallets.FirstAsync(w => w.UserId == userId);
+            wallet.Balance += bundleSize;
+            wallet.UpdatedAt = DateTime.UtcNow;
+            _context.CreditTransactions.Add(new CreditTransaction
+            {
+                UserId = userId,
+                Delta = bundleSize,
+                Reason = "Purchase",
+                MetadataJson = $"{{\"bundle\":{bundleSize}}}"
+            });
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    private static long GetBundlePrice(int bundleSize)
+    {
+        return bundleSize switch
+        {
+            3 => 1500,
+            5 => 2300,
+            10 => 4200,
+            _ => 0
+        };
     }
 }

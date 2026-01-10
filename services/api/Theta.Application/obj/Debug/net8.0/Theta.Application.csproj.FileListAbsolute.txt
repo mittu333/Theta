@@ -1,0 +1,16 @@
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\bin\Debug\net8.0\Theta.Application.deps.json
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\bin\Debug\net8.0\Theta.Application.dll
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\bin\Debug\net8.0\Theta.Application.pdb
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\bin\Debug\net8.0\Theta.Domain.dll
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\bin\Debug\net8.0\Theta.Domain.pdb
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\Theta.Application.csproj.AssemblyReference.cache
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\Theta.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\Theta.Application.AssemblyInfoInputs.cache
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\Theta.Application.AssemblyInfo.cs
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\Theta.Application.csproj.CoreCompileInputs.cache
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\Theta.Application.sourcelink.json
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\Theta.Ap.6F940486.Up2Date
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\Theta.Application.dll
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\refint\Theta.Application.dll
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\Theta.Application.pdb
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Application\obj\Debug\net8.0\ref\Theta.Application.dll

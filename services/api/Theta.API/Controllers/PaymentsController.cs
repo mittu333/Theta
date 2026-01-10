@@ -11,20 +11,28 @@ public class PaymentsController : ControllerBase
 {
     private readonly IPaymentService _paymentService;
     private readonly ICurrentUserService _currentUser;
+    private readonly IFeatureFlagService _featureFlags;
 
-    public PaymentsController(IPaymentService paymentService, ICurrentUserService currentUser)
+    public PaymentsController(IPaymentService paymentService, ICurrentUserService currentUser, IFeatureFlagService featureFlags)
     {
         _paymentService = paymentService;
         _currentUser = currentUser;
+        _featureFlags = featureFlags;
     }
 
     [Authorize]
-    [HttpPost("unlock")]
-    public async Task<ActionResult<PaymentSessionDto>> UnlockContact(UnlockContactDto request)
+    [HttpPost("checkout")]
+    public async Task<ActionResult<PaymentSessionDto>> Checkout(CreateCheckoutDto request)
     {
+        var flags = _featureFlags.GetFlags();
+        if (!flags.PaymentsEnabled || !flags.CreditsEnabled)
+        {
+            return StatusCode(501, new { code = "feature_disabled", message = "Payments are not available yet." });
+        }
+
         try
         {
-            var result = await _paymentService.CreateUnlockSessionAsync(_currentUser.UserId!, request);
+            var result = await _paymentService.CreateCheckoutSessionAsync(_currentUser.UserId!, request);
             return Ok(result);
         }
         catch (System.Exception ex)
@@ -36,6 +44,12 @@ public class PaymentsController : ControllerBase
     [HttpPost("webhook/stripe")]
     public async Task<IActionResult> StripeWebhook()
     {
+        var flags = _featureFlags.GetFlags();
+        if (!flags.PaymentsEnabled || !flags.CreditsEnabled)
+        {
+            return StatusCode(501, new { code = "feature_disabled", message = "Payments are not available yet." });
+        }
+
         var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
         var signature = Request.Headers["Stripe-Signature"];
 

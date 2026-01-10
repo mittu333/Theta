@@ -10,7 +10,7 @@ namespace Theta.API.Controllers;
 
 [Authorize]
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/v1/[controller]")]
 public class ProfilesController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
@@ -34,15 +34,26 @@ public class ProfilesController : ControllerBase
         // Return default if no profile exists yet, or structured DTO
         if (profile == null)
         {
-            return Ok(new UserProfileDto(userId!, user.FullName, "", Array.Empty<string>(), false, user.TrustScore, user.IsVerified));
+            return Ok(new UserProfileDto(
+                userId!,
+                user.FullName,
+                "",
+                Array.Empty<string>(),
+                "",
+                false,
+                user.ProfileImageUrl,
+                user.TrustScore,
+                user.IsVerified));
         }
 
         return Ok(new UserProfileDto(
             userId!, 
-            user.FullName, 
-            profile.Bio ?? "", 
-            profile.Languages, 
+            user.FullName,
+            profile.Bio ?? "",
+            profile.Languages,
+            profile.AgeRange ?? "",
             profile.IsAvailableAsCompanion,
+            user.ProfileImageUrl,
             user.TrustScore,
             user.IsVerified
         ));
@@ -52,7 +63,12 @@ public class ProfilesController : ControllerBase
     public async Task<ActionResult> UpsertProfile(CreateProfileDto request)
     {
         var userId = _currentUserService.UserId;
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) return NotFound();
         var profile = await _context.UserProfiles.FirstOrDefaultAsync(p => p.UserId == userId);
+
+        user.FullName = request.DisplayName;
+        user.ProfileImageUrl = request.ProfileImageUrl;
 
         if (profile == null)
         {
@@ -61,6 +77,7 @@ public class ProfilesController : ControllerBase
                 UserId = userId!,
                 Bio = request.Bio,
                 Languages = request.Languages,
+                AgeRange = request.AgeRange,
                 ContactPhone = request.ContactPhone,
                 IsAvailableAsCompanion = request.IsAvailableAsCompanion,
                 CreatedAt = DateTime.UtcNow,
@@ -72,6 +89,7 @@ public class ProfilesController : ControllerBase
         {
             profile.Bio = request.Bio;
             profile.Languages = request.Languages;
+            profile.AgeRange = request.AgeRange;
             profile.ContactPhone = request.ContactPhone;
             profile.IsAvailableAsCompanion = request.IsAvailableAsCompanion;
             profile.UpdatedAt = DateTime.UtcNow;

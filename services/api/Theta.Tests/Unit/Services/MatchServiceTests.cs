@@ -1,4 +1,6 @@
 using FluentAssertions;
+using Moq;
+using Theta.Application.Common.Interfaces;
 using Theta.Domain.Entities;
 using Theta.Infrastructure.Services;
 using Xunit;
@@ -11,7 +13,7 @@ public class MatchServiceTests
     public void CalculateMatchScore_ShouldCalculateCorrectly()
     {
         // Arrange
-        var service = new MatchService(null!); // Context not needed for this method
+        var service = new MatchService(null!, new Mock<IPaymentService>().Object); // Context not needed for this method
         var trip = new TravelRequest();
         var companion = new ApplicationUser 
         { 
@@ -31,7 +33,7 @@ public class MatchServiceTests
     public void CalculateMatchScore_ShouldCapAt100()
     {
         // Arrange
-        var service = new MatchService(null!);
+        var service = new MatchService(null!, new Mock<IPaymentService>().Object);
         var trip = new TravelRequest();
         var companion = new ApplicationUser 
         { 

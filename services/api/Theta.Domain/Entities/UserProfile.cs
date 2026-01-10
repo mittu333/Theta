@@ -12,6 +12,7 @@ public class UserProfile
 
     public string? Bio { get; set; }
     public string[] Languages { get; set; } = Array.Empty<string>();
+    public string? AgeRange { get; set; }
     public string? ContactPhone { get; set; } // Private, only revealed after match
     
     // Companion Specifics

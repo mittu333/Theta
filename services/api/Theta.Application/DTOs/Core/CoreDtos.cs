@@ -27,6 +27,44 @@ public class CreateTripDto
     public List<string> NeedsTags { get; set; } = new();
 }
 
+public class PublicTripDto
+{
+    public int TripId { get; set; }
+    public string FromAirport { get; set; } = string.Empty;
+    public string ToAirport { get; set; } = string.Empty;
+    public DateTime WindowStart { get; set; }
+    public DateTime WindowEnd { get; set; }
+    public List<string> NeedsTags { get; set; } = new();
+    public DateTime PostedAt { get; set; }
+    public string TravelerPublicBadge { get; set; } = "Standard";
+    public string TrustScoreRange { get; set; } = "50-70";
+    public int MatchCount { get; set; }
+}
+
+public class PaginatedResult<T>
+{
+    public List<T> Items { get; set; } = new();
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public int Total { get; set; }
+}
+
+public class PopularRouteDto
+{
+    public string FromAirport { get; set; } = string.Empty;
+    public string ToAirport { get; set; } = string.Empty;
+    public int Count { get; set; }
+}
+
+public class ExploreStatsDto
+{
+    public int TotalTrips { get; set; }
+    public int NewTripsToday { get; set; }
+    public int CompanionsOnline { get; set; }
+    public int MatchesThisWeek { get; set; }
+    public List<PopularRouteDto> PopularRoutes { get; set; } = new();
+}
+
 public class MatchDto
 {
     public int Id { get; set; }
@@ -40,6 +78,14 @@ public class MatchDto
 public class ProposeMatchDto
 {
     public int TripId { get; set; }
+}
+
+public class MatchContactDto
+{
+    public int MatchId { get; set; }
+    public string ContactName { get; set; } = string.Empty;
+    public string? ContactEmail { get; set; }
+    public string? ContactPhone { get; set; }
 }
 
 public class ChatDto
@@ -65,4 +111,19 @@ public class MessageDto
 public class SendMessageDto
 {
     public string Body { get; set; } = string.Empty;
+}
+
+public class FeatureFlagsDto
+{
+    public bool PaymentsEnabled { get; set; }
+    public bool ContactUnlockEnabled { get; set; }
+    public bool CreditsEnabled { get; set; }
+}
+
+public class CreateFlagDto
+{
+    public string TargetUserId { get; set; } = string.Empty;
+    public int? MatchId { get; set; }
+    public int? MessageId { get; set; }
+    public string Reason { get; set; } = string.Empty;
 }

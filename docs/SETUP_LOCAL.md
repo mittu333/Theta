@@ -1,62 +1,49 @@
 # Local Development Setup
 
 ## Prerequisites
-- **Docker Desktop** (running)
-- **.NET 8 SDK**
-- **Node.js 18+** & **npm**
+- Docker Desktop
+- .NET 8 SDK
+- Node.js 18+ and pnpm
 
 ## Environment Variables
 
-### Backend (`services/api/Theta.API/appsettings.json`)
-Ensure these values are set (defaults provided for local dev):
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=theta;Username=postgres;Password=postgres"
-  },
-  "Jwt": {
-    "Key": "SuperSecretKeyForDevelopmentOnly123!",
-    "Issuer": "https://theta-app.com",
-    "Audience": "https://theta-app.com"
-  },
-  "Stripe": {
-    "SecretKey": "sk_test_..."
-  }
-}
-```
+### Backend (`services/api/.env`)
+Create `services/api/.env` and set:
+- `DATABASE_URL=<NEON_CONNECTION_STRING>`
+- `ASPNETCORE_ENVIRONMENT=Development`
+- `JWT_SECRET=<long random secret>`
+- `PAYMENTS_ENABLED=false`
+- `CONTACT_UNLOCK_ENABLED=false`
+- `CREDITS_ENABLED=false`
 
 ### Frontend (`apps/web/.env.local`)
 ```bash
-NEXT_PUBLIC_API_URL=http://localhost:5121/api/v1
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5121/api
 ```
 
-## One-Command Bring-Up
-
-### 1. Database
-```powershell
-docker-compose up -d
-# Wait for healthy stats
-```
-
-### 2. Backend
-```powershell
+## Bring Up
+```bash
 cd services/api
 dotnet restore
-dotnet ef database update --project Theta.Infrastructure --startup-project Theta.API
 dotnet run --project Theta.API
-```
-*Verify at: http://localhost:5121/swagger*
 
-### 3. Frontend
-```powershell
 cd apps/web
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
-*Verify at: http://localhost:3000*
+
+## Dev Seed Command
+```bash
+powershell -ExecutionPolicy Bypass -File services/api/scripts/seed-dev.ps1
+```
+
+See `docs/SEED_DATA.md` for custom counts and reset options.
+
+## Demo Users
+- traveler@demo.com / Demo123!
+- companion@demo.com / Demo123!
+- admin@demo.com / Demo123!
 
 ## Troubleshooting
-- **Port Conflicts**: Backend uses 5121/5120. Frontend uses 3000.
-- **Database**: If auth fails, ensure migrations ran (`dotnet ef database update`).
-- **File Locks**: If `npm install` fails on Windows, allow VS Code to close or kill node processes (`taskkill /F /IM node.exe`).
+- If the API fails to connect, verify the Neon `DATABASE_URL` includes `sslmode=require`.
+- If the API reports legacy migrations, it will reset the `public` schema and reapply migrations in Development.

@@ -1,54 +1,17 @@
-# THETA User Guide
+# THETA Usage Guide
 
-## For Travelers
+## Travelers
+1. Explore trips at `/explore` without logging in, use the Search button, and filter by route/date.
+2. Create a trip after logging in.
+3. Review match proposals and accept a companion.
+4. Complete your profile to unlock chat.
 
-### 1. Getting Started
-- **Sign Up**: Go to `/register`. Select "Traveler" role.
-- **Profile**: Fill in your preferences and verification details.
+## Companions
+1. Explore trips at `/explore` and use the Propose match CTA on a trip card.
+2. Propose a match on a trip.
+3. After acceptance, chat opens with moderation rules.
 
-### 2. Posting a Trip
-- Navigate to **"My Trips"**.
-- Click **"New Trip"**.
-- Enter details:
-  - **From/To**: Airport codes (e.g., JFK, LHR).
-  - **Date**: flight date.
-  - **Offer**: Amount you are willing to pay for help.
-- *Screenshot: Trip Creation Form*
-
-### 3. Finding a Match
-- Wait for Companions to apply. You will get a notification.
-- Go to **"Matches"**. You will see proposals.
-- Click **"Accept"** on a profile you like.
-
-### 4. Unlocking Contact
-- Once accepted, click **"Unlock Contact"**.
-- Pay the $10 platform fee via Stripe.
-- Upon success, the Companion's phone number and email are revealed.
-- *Screenshot: Payment Success Modal*
-
----
-
-## For Companions
-
-### 1. Finding Work
-- **Sign Up** as "Companion".
-- Go to **"Find Trips"**.
-- Filter by date or location.
-- *Screenshot: Trips Feed*
-
-### 2. Proposing a Match
-- Click on a Trip to view details.
-- Click **"Propose Match"**.
-- Wait for the Traveler to accept.
-
----
-
-## Moderation & Safety
-
-### Flagging
-- If a user sends abusive messages, click the **"Flag"** icon in the chat header.
-- Admins will review the case within 24 hours.
-
-### Trust Score
-- Your score increases with every successful trip rating.
-- Start at 100. Penalties for cancellations or reports.
+## Admin
+1. View stats and users.
+2. Ban abusive users.
+3. Review and resolve flags.

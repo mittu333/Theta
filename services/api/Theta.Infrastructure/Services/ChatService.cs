@@ -47,6 +47,20 @@ public class ChatService : IChatService
 
     public async Task<List<MessageDto>> GetMessagesAsync(int chatId, string userId)
     {
+        var chat = await _context.Chats
+            .Include(c => c.Match)
+            .ThenInclude(m => m.Trip)
+            .FirstOrDefaultAsync(c => c.Id == chatId);
+        if (chat == null) throw new Exception("Chat not found");
+
+        if (chat.Match.Status != "Accepted")
+            throw new Exception("Chat is only available after match acceptance");
+
+        if (chat.Match.CompanionId != userId && chat.Match.Trip.UserId != userId)
+            throw new Exception("Access denied");
+
+        await EnsureProfileCompleted(userId);
+
         return await _context.Messages
             .Where(m => m.ChatId == chatId)
             .OrderBy(m => m.CreatedAt)
@@ -64,15 +78,21 @@ public class ChatService : IChatService
 
     public async Task<MessageDto> SendMessageAsync(int chatId, string userId, SendMessageDto request)
     {
-        // Check if unlocked for PII
-        var chat = await _context.Chats.Include(c => c.Match).FirstOrDefaultAsync(c => c.Id == chatId);
+        var chat = await _context.Chats
+            .Include(c => c.Match)
+            .ThenInclude(m => m.Trip)
+            .FirstOrDefaultAsync(c => c.Id == chatId);
         if (chat == null) throw new Exception("Chat not found");
 
-        bool isUnlocked = await _context.ContactUnlocks.AnyAsync(u => u.MatchId == chat.MatchId);
+        if (chat.Match.Status != "Accepted")
+            throw new Exception("Chat is only available after match acceptance");
+
+        if (chat.Match.CompanionId != userId && chat.Match.Trip.UserId != userId)
+            throw new Exception("Access denied");
 
         try 
         {
-            Theta.Application.Common.Rules.ChatRules.ValidateMessage(request.Body, isUnlocked);
+            Theta.Application.Common.Rules.ChatRules.ValidateMessage(request.Body);
         }
         catch (InvalidOperationException ex)
         {
@@ -82,6 +102,8 @@ public class ChatService : IChatService
         {
             throw new Exception(ex.Message);
         }
+
+        await EnsureProfileCompleted(userId);
 
         var message = new Message
         {
@@ -104,5 +126,22 @@ public class ChatService : IChatService
             CreatedAt = message.CreatedAt,
             IsFlagged = message.IsFlagged
         };
+    }
+
+    private async Task EnsureProfileCompleted(string userId)
+    {
+        var user = await _context.Users.FindAsync(userId);
+        var profile = await _context.UserProfiles.FirstOrDefaultAsync(p => p.UserId == userId);
+        if (user == null || profile == null)
+        {
+            throw new Exception("Profile completion required");
+        }
+
+        if (string.IsNullOrWhiteSpace(user.FullName) ||
+            string.IsNullOrWhiteSpace(profile.AgeRange) ||
+            profile.Languages.Length == 0)
+        {
+            throw new Exception("Profile completion required");
+        }
     }
 }

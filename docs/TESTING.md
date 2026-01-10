@@ -1,40 +1,20 @@
-# Testing Strategy
+# Testing
 
-## Overview
-We employ the **Testing Pyramid**:
-1.  **Unit Tests (Backend/Frontend)**: Fast, isolated logic checks.
-2.  **Integration Tests (Backend)**: Database and API flow checks.
-3.  **E2E Tests (Frontend)**: Critical user journeys via browser.
-
-## Running Tests
-
-### Backend Unit & Integration
-Requires Docker (for Testcontainers).
-```powershell
+## Backend
+```bash
 cd services/api
 dotnet test
 ```
-*Output: Passed/Failed summary.*
+Integration tests require Docker (Testcontainers).
 
-### Frontend Unit
-```powershell
+## Frontend Unit (Vitest)
+```bash
 cd apps/web
-npm run test
+pnpm vitest --run
 ```
-*Uses Vitest.*
 
-### E2E Tests
-```powershell
+## E2E (Playwright)
+```bash
 cd apps/web
-npx playwright test
+pnpm playwright test
 ```
-*Runs headless Chromium.*
-
-## CI Pipeline
-Located at `.github/workflows/ci.yaml`.
-- **Triggers**: Push to `main`, Pull Requests.
-- **Steps**:
-  1.  Checkout code.
-  2.  Setup .NET 8 & Node 18.
-  3.  Backend Build & Test.
-  4.  Frontend Lint & Build.

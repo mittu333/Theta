@@ -1,32 +1,30 @@
-# THETA - Trust-based Travel Companions
+# THETA
 
-THETA is a platform connecting travelers with verified companions for assistance, safety, and shared journeys. It features a trust-based matching system, secure payments, and real-time chat.
+THETA connects travelers who need help with companions traveling the same route and date. The free v1 focuses on exploration, matching, and moderated chat. Paid features are scaffolded behind feature flags and disabled by default.
 
-## 🚀 Quick Links
+## Quick Links
 - [Architecture](./ARCHITECTURE.md)
 - [Local Setup](./SETUP_LOCAL.md)
 - [API Reference](./API_REFERENCE.md)
 - [App Usage Guide](./APP_USAGE_GUIDE.md)
+- [Seed Data](./SEED_DATA.md)
+- [Feature Flags](./FEATURE_FLAGS.md)
+- [Roadmap Paid](./ROADMAP_PAID.md)
 
-## 📦 Modules
-- **Web App (`apps/web`)**: Next.js 14, Tailwind CSS, Shadcn UI, Playwright.
-- **Backend API (`services/api`)**: .NET 8 Web API, EF Core, Stripe.
-- **Database**: PostgreSQL (via Docker).
+## Modules
+- Web App (`apps/web`): Next.js App Router, Tailwind CSS, shadcn/ui, React Query.
+- Backend API (`services/api`): .NET 8 Web API, EF Core, JWT auth.
+- Database: PostgreSQL (via Docker).
 
-## 🛠 Status
-- **Backend**: Functional (Port 5121).
-- **Frontend**: Functional (Port 3000).
-- **Testing**: Unit, Integration, and E2E suites available.
+## Status
+- Backend: Port 5000 (docker compose).
+- Frontend: Port 3000.
 
-## 🏃‍♂️ Quick Start
+## Quick Start
 ```bash
-# Backend
-cd services/api
-docker-compose up -d
-dotnet run --project Theta.API
+docker compose -f infra/docker-compose.yml up -d
 
-# Frontend
 cd apps/web
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```

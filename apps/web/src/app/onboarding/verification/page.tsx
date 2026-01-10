@@ -9,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input";
 import { Upload, CheckCircle } from "lucide-react";
 
+const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5121/api";
+
 export default function VerificationPage() {
     const router = useRouter();
     const [step, setStep] = useState(1);
@@ -25,7 +27,7 @@ export default function VerificationPage() {
             // Note: fetchFromApi needs multipart support adjustments or direct fetch
             // Simplified direct fetch for multipart
             const token = localStorage.getItem('token');
-            const res = await fetch(`http://localhost:5000/api${endpoint}`, {
+            const res = await fetch(`${API_URL}${endpoint}`, {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${token}` }, // No Content-Type for multipart
                 body: formData

@@ -1,42 +1,42 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.API\\Theta.API.csproj": {}
+    "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.API\\Theta.API.csproj": {}
   },
   "projects": {
-    "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.API\\Theta.API.csproj": {
+    "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.API\\Theta.API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.API\\Theta.API.csproj",
+        "projectUniqueName": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.API\\Theta.API.csproj",
         "projectName": "Theta.API",
-        "projectPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.API\\Theta.API.csproj",
-        "packagesPath": "C:\\Users\\sande\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.API\\obj\\",
+        "projectPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.API\\Theta.API.csproj",
+        "packagesPath": "C:\\Users\\Mouni\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.API\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\sande\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Mouni\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
-          "net9.0"
+          "net8.0"
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
-          "net9.0": {
-            "targetAlias": "net9.0",
+          "net8.0": {
+            "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Application\\Theta.Application.csproj": {
-                "projectPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Application\\Theta.Application.csproj"
+              "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Application\\Theta.Application.csproj": {
+                "projectPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Application\\Theta.Application.csproj"
               },
-              "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj": {
-                "projectPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj"
+              "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj": {
+                "projectPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj"
               }
             }
           }
@@ -51,25 +51,25 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.100"
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
-        "net9.0": {
-          "targetAlias": "net9.0",
+        "net8.0": {
+          "targetAlias": "net8.0",
           "dependencies": {
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
               "target": "Package",
-              "version": "[9.0.0, )"
+              "version": "[8.0.2, )"
             },
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
-              "version": "[9.0.1, )"
+              "version": "[8.0.2, )"
             },
             "Microsoft.EntityFrameworkCore.Design": {
               "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
               "suppressParent": "All",
               "target": "Package",
-              "version": "[9.0.0, )"
+              "version": "[8.0.2, )"
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
@@ -95,40 +95,40 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Application\\Theta.Application.csproj": {
+    "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Application\\Theta.Application.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Application\\Theta.Application.csproj",
+        "projectUniqueName": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Application\\Theta.Application.csproj",
         "projectName": "Theta.Application",
-        "projectPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Application\\Theta.Application.csproj",
-        "packagesPath": "C:\\Users\\sande\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Application\\obj\\",
+        "projectPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Application\\Theta.Application.csproj",
+        "packagesPath": "C:\\Users\\Mouni\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Application\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\sande\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Mouni\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
-          "net9.0"
+          "net8.0"
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
-          "net9.0": {
-            "targetAlias": "net9.0",
+          "net8.0": {
+            "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj": {
-                "projectPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj"
+              "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj": {
+                "projectPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj"
               }
             }
           }
@@ -143,11 +143,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.100"
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
-        "net9.0": {
-          "targetAlias": "net9.0",
+        "net8.0": {
+          "targetAlias": "net8.0",
           "dependencies": {
             "FluentValidation": {
               "target": "Package",
@@ -173,37 +173,37 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj": {
+    "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj",
+        "projectUniqueName": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj",
         "projectName": "Theta.Domain",
-        "projectPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj",
-        "packagesPath": "C:\\Users\\sande\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Domain\\obj\\",
+        "projectPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Domain\\Theta.Domain.csproj",
+        "packagesPath": "C:\\Users\\Mouni\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\sande\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Mouni\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
-          "net9.0"
+          "net8.0"
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
-          "net9.0": {
-            "targetAlias": "net9.0",
+          "net8.0": {
+            "targetAlias": "net8.0",
             "projectReferences": {}
           }
         },
@@ -217,11 +217,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.100"
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
-        "net9.0": {
-          "targetAlias": "net9.0",
+        "net8.0": {
+          "targetAlias": "net8.0",
           "dependencies": {
             "Microsoft.Extensions.Identity.Stores": {
               "target": "Package",
@@ -244,40 +244,40 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj": {
+    "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj",
+        "projectUniqueName": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj",
         "projectName": "Theta.Infrastructure",
-        "projectPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj",
-        "packagesPath": "C:\\Users\\sande\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Infrastructure\\obj\\",
+        "projectPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Infrastructure\\Theta.Infrastructure.csproj",
+        "packagesPath": "C:\\Users\\Mouni\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\sande\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Mouni\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
-          "net9.0"
+          "net8.0"
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
-          "net9.0": {
-            "targetAlias": "net9.0",
+          "net8.0": {
+            "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Application\\Theta.Application.csproj": {
-                "projectPath": "C:\\Users\\sande\\.gemini\\antigravity\\scratch\\theta\\services\\api\\Theta.Application\\Theta.Application.csproj"
+              "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Application\\Theta.Application.csproj": {
+                "projectPath": "C:\\Users\\Mouni\\Theta\\Theta\\services\\api\\Theta.Application\\Theta.Application.csproj"
               }
             }
           }
@@ -292,31 +292,23 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.100"
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
-        "net9.0": {
-          "targetAlias": "net9.0",
+        "net8.0": {
+          "targetAlias": "net8.0",
           "dependencies": {
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
               "target": "Package",
-              "version": "[9.0.0, )"
-            },
-            "Microsoft.AspNetCore.Http.Abstractions": {
-              "target": "Package",
-              "version": "[2.2.0, )"
+              "version": "[8.0.2, )"
             },
             "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
               "target": "Package",
-              "version": "[9.0.0, )"
-            },
-            "Microsoft.EntityFrameworkCore.Sqlite": {
-              "target": "Package",
-              "version": "[9.0.0, )"
+              "version": "[8.0.2, )"
             },
             "Npgsql.EntityFrameworkCore.PostgreSQL": {
               "target": "Package",
-              "version": "[9.0.2, )"
+              "version": "[8.0.2, )"
             },
             "Stripe.net": {
               "target": "Package",
@@ -324,7 +316,7 @@
             },
             "System.IdentityModel.Tokens.Jwt": {
               "target": "Package",
-              "version": "[8.3.0, )"
+              "version": "[8.0.2, )"
             }
           },
           "imports": [
@@ -343,7 +335,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

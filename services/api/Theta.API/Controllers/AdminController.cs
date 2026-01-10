@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using Theta.Domain.Entities;
 using Theta.Infrastructure.Persistence;
 
 namespace Theta.API.Controllers;
@@ -28,34 +30,75 @@ public class AdminController : ControllerBase
         return Ok(new { Users = users, Trips = trips, Matches = matches, Revenue = payments });
     }
 
-    [HttpGet("verification/queue")]
-    public async Task<ActionResult> GetVerificationQueue()
+    [HttpGet("users")]
+    public async Task<ActionResult> GetUsers()
     {
-        var params_ = await _context.VerificationSubmissions
-            .Where(x => x.Status == "Pending")
-            .OrderBy(x => x.SubmittedAt)
+        var users = await _context.Users
+            .Select(u => new { u.Id, u.Email, u.FullName, u.IsBanned, u.IsVerified, u.TrustScore })
             .ToListAsync();
-        return Ok(params_);
+        return Ok(users);
     }
 
-    [HttpPost("verification/{userId}/approve")]
-    public async Task<IActionResult> ApproveUser(string userId)
+    [HttpPost("users/{userId}/ban")]
+    public async Task<IActionResult> BanUser(string userId)
     {
-        var sub = await _context.VerificationSubmissions.FirstOrDefaultAsync(x => x.UserId == userId);
-        if (sub != null)
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) return NotFound();
+
+        user.IsBanned = true;
+        _context.AuditLogs.Add(new AuditLog
         {
-            sub.Status = "Verified";
-            sub.ReviewedAt = DateTime.UtcNow;
-            
-            var user = await _context.Users.FindAsync(userId);
-            if (user != null)
-            {
-                user.IsVerified = true;
-                user.TrustScore = 100; // Boost score
-            }
-            
-            await _context.SaveChangesAsync();
-        }
+            ActorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
+            Action = "BanUser",
+            EntityType = "User",
+            EntityId = userId,
+            MetadataJson = "User banned by admin",
+            CreatedAt = DateTime.UtcNow
+        });
+        await _context.SaveChangesAsync();
         return Ok();
+    }
+
+    [HttpGet("flags")]
+    public async Task<ActionResult> GetFlagsQueue()
+    {
+        var flags = await _context.Flags
+            .Where(f => f.Status == "Open")
+            .OrderBy(f => f.CreatedAt)
+            .ToListAsync();
+        return Ok(flags);
+    }
+
+    [HttpPost("flags/{id}/resolve")]
+    public async Task<IActionResult> ResolveFlag(int id, [FromQuery] string status = "Resolved")
+    {
+        var flag = await _context.Flags.FindAsync(id);
+        if (flag == null) return NotFound();
+
+        flag.Status = status;
+        flag.ResolvedAt = DateTime.UtcNow;
+
+        _context.AuditLogs.Add(new AuditLog
+        {
+            ActorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
+            Action = "ResolveFlag",
+            EntityType = "Flag",
+            EntityId = id.ToString(),
+            MetadataJson = $"Flag marked {status}",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _context.SaveChangesAsync();
+        return Ok();
+    }
+
+    [HttpGet("audit")]
+    public async Task<ActionResult> GetAuditLog()
+    {
+        var audit = await _context.AuditLogs
+            .OrderByDescending(a => a.CreatedAt)
+            .Take(200)
+            .ToListAsync();
+        return Ok(audit);
     }
 }

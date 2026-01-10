@@ -1,3 +1,5 @@
+"use client";
+
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +14,7 @@ export default function DashboardPage() {
     return (
         <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <header className="flex flex-col gap-2">
-                <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">Good morning, {firstName} 👋</h1>
+                <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">Good morning, {firstName}</h1>
                 <p className="text-muted-foreground text-lg">Here's what's happening with your travels today.</p>
             </header>
 
@@ -86,9 +88,9 @@ export default function DashboardPage() {
                     <Card className="border-none shadow-sm">
                         <CardContent className="p-4 space-y-4">
                             {[
-                                { name: "Sarah K.", route: "SFO → JFK", match: "98%" },
-                                { name: "Mike R.", route: "LAX → LHR", match: "94%" },
-                                { name: "Elena V.", route: "CDG → DXB", match: "91%" }
+                                { name: "Sarah K.", route: "SFO - JFK", match: "98%" },
+                                { name: "Mike R.", route: "LAX - LHR", match: "94%" },
+                                { name: "Elena V.", route: "CDG - DXB", match: "91%" }
                             ].map((item, i) => (
                                 <div key={i} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer group">
                                     <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs ring-2 ring-transparent group-hover:ring-primary/20 transition-all">

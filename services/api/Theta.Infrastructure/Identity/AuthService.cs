@@ -1,12 +1,15 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using Theta.Application.Common.Interfaces;
 using Theta.Application.DTOs.Auth;
 using Theta.Domain.Entities;
+using Theta.Infrastructure.Persistence;
 
 namespace Theta.Infrastructure.Identity;
 
@@ -14,11 +17,13 @@ public class AuthService : IAuthService
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IConfiguration _configuration;
+    private readonly ApplicationDbContext _context;
 
-    public AuthService(UserManager<ApplicationUser> userManager, IConfiguration configuration)
+    public AuthService(UserManager<ApplicationUser> userManager, IConfiguration configuration, ApplicationDbContext context)
     {
         _userManager = userManager;
         _configuration = configuration;
+        _context = context;
     }
 
     public async Task<AuthResponse> LoginAsync(LoginDto request)
@@ -26,14 +31,17 @@ public class AuthService : IAuthService
         var user = await _userManager.FindByEmailAsync(request.Email);
         if (user == null)
             throw new Exception("Invalid credentials");
+        if (user.IsBanned)
+            throw new Exception("Account is banned");
 
         var result = await _userManager.CheckPasswordAsync(user, request.Password);
         if (!result)
             throw new Exception("Invalid credentials");
 
         var token = GenerateJwtToken(user);
+        var refreshToken = await IssueRefreshToken(user);
 
-        return new AuthResponse(user.Id, user.Email!, user.FullName, token);
+        return new AuthResponse(user.Id, user.Email!, user.FullName, token, refreshToken);
     }
 
     public async Task<AuthResponse> RegisterAsync(RegisterDto request)
@@ -59,7 +67,28 @@ public class AuthService : IAuthService
         }
 
         var token = GenerateJwtToken(user);
-        return new AuthResponse(user.Id, user.Email!, user.FullName, token);
+        var refreshToken = await IssueRefreshToken(user);
+        return new AuthResponse(user.Id, user.Email!, user.FullName, token, refreshToken);
+    }
+
+    public async Task<AuthResponse> RefreshAsync(string refreshToken)
+    {
+        var tokenRecord = await _context.RefreshTokens
+            .Include(t => t.User)
+            .FirstOrDefaultAsync(t => t.Token == refreshToken);
+
+        if (tokenRecord == null || !tokenRecord.IsActive)
+            throw new Exception("Invalid refresh token");
+
+        if (tokenRecord.User.IsBanned)
+            throw new Exception("Account is banned");
+
+        tokenRecord.RevokedAt = DateTime.UtcNow;
+        var newJwt = GenerateJwtToken(tokenRecord.User);
+        var newRefresh = await IssueRefreshToken(tokenRecord.User);
+        await _context.SaveChangesAsync();
+
+        return new AuthResponse(tokenRecord.User.Id, tokenRecord.User.Email!, tokenRecord.User.FullName, newJwt, newRefresh);
     }
 
     private string GenerateJwtToken(ApplicationUser user)
@@ -78,10 +107,17 @@ public class AuthService : IAuthService
         var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id),
+            new Claim(ClaimTypes.NameIdentifier, user.Id),
             new Claim(JwtRegisteredClaimNames.Email, user.Email!),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new Claim("FullName", user.FullName)
         };
+
+        var roles = _userManager.GetRolesAsync(user).GetAwaiter().GetResult();
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
 
         var token = new JwtSecurityToken(
             issuer: issuer,
@@ -92,5 +128,24 @@ public class AuthService : IAuthService
         );
 
         return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    private async Task<string> IssueRefreshToken(ApplicationUser user)
+    {
+        var token = GenerateRefreshToken();
+        _context.RefreshTokens.Add(new RefreshToken
+        {
+            UserId = user.Id,
+            Token = token,
+            ExpiresAt = DateTime.UtcNow.AddDays(14)
+        });
+        await _context.SaveChangesAsync();
+        return token;
+    }
+
+    private static string GenerateRefreshToken()
+    {
+        var bytes = RandomNumberGenerator.GetBytes(64);
+        return Convert.ToBase64String(bytes);
     }
 }

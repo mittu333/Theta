@@ -26,9 +26,25 @@ export default function MatchesPage() {
         queryFn: () => fetchFromApi('/v1/matches')
     });
 
+    const { data: profile } = useQuery<any>({
+        queryKey: ['profile'],
+        queryFn: () => fetchFromApi('/v1/profiles/me')
+    });
+
+    const { data: features } = useQuery<any>({
+        queryKey: ['features'],
+        queryFn: () => fetchFromApi('/v1/config/features'),
+        staleTime: 60000
+    });
+
     const acceptMutation = useMutation({
         mutationFn: (id: number) => fetchFromApi(`/v1/matches/${id}/accept`, { method: 'POST' }),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['matches'] })
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['matches'] });
+            if (profile && !isProfileComplete(profile)) {
+                router.push('/onboarding/profile');
+            }
+        }
     });
 
     const rejectMutation = useMutation({
@@ -37,12 +53,18 @@ export default function MatchesPage() {
     });
 
     const unlockMutation = useMutation({
-        mutationFn: (matchId: number) => fetchFromApi('/v1/payments/unlock', {
+        mutationFn: (matchId: number) => fetchFromApi(`/v1/matches/${matchId}/unlock-contact`, {
+            method: 'POST'
+        })
+    });
+
+    const purchaseMutation = useMutation({
+        mutationFn: (bundleSize: number) => fetchFromApi('/v1/credits/purchase', {
             method: 'POST',
-            body: JSON.stringify({ matchId })
+            body: JSON.stringify({ bundleSize })
         }),
         onSuccess: (data: any) => {
-            window.location.href = data.url; // Redirect to Stripe
+            window.location.href = data.url;
         }
     });
 
@@ -58,6 +80,17 @@ export default function MatchesPage() {
                 <h1 className="text-4xl font-extrabold tracking-tight">Your Matches</h1>
                 <p className="text-muted-foreground mt-1 text-sm">Review potential companions matched by our trust algorithms.</p>
             </div>
+
+            {profile && !isProfileComplete(profile) && matches?.some(m => m.status === 'Accepted') && (
+                <Card className="border border-amber-200/60 bg-amber-50/60 rounded-2xl">
+                    <CardContent className="p-4 text-xs text-amber-900 flex items-center justify-between">
+                        <span>Complete your profile to unlock chat for accepted matches.</span>
+                        <Button size="sm" variant="outline" className="h-7" asChild>
+                            <Link href="/profile/edit">Finish profile</Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
 
             {(!matches || matches.length === 0) ? (
                 <Card className="border-none shadow-none bg-muted/20 text-center py-24 px-6 rounded-3xl">
@@ -121,24 +154,46 @@ export default function MatchesPage() {
 
                                 {match.status === 'Accepted' && (
                                     <div className="space-y-4">
-                                        <div className="p-4 bg-amber-50 text-amber-900 border border-amber-200/50 rounded-2xl text-xs flex items-center gap-3">
-                                            <div className="h-6 w-6 rounded-full bg-amber-200/50 flex items-center justify-center shrink-0">
-                                                <Lock className="h-3 w-3" />
+                                        {features?.contactUnlockEnabled ? (
+                                            <>
+                                                <div className="p-4 bg-amber-50 text-amber-900 border border-amber-200/50 rounded-2xl text-xs flex items-center gap-3">
+                                                    <div className="h-6 w-6 rounded-full bg-amber-200/50 flex items-center justify-center shrink-0">
+                                                        <Lock className="h-3 w-3" />
+                                                    </div>
+                                                    <p className="leading-relaxed">Contact info is hidden until you unlock with credits.</p>
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    <Button variant="outline" className="rounded-xl" onClick={() => purchaseMutation.mutate(3)}>
+                                                        Buy 3 Credits
+                                                    </Button>
+                                                    <Button className="rounded-xl shadow-lg shadow-emerald-200/50" onClick={() => unlockMutation.mutate(match.id)}>
+                                                        Unlock Contact
+                                                    </Button>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <div className="p-4 bg-muted/40 border border-border/30 rounded-2xl text-xs flex items-center gap-3">
+                                                <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center shrink-0">
+                                                    <Lock className="h-3 w-3" />
+                                                </div>
+                                                <p className="leading-relaxed">Payments coming soon. Chat is open once accepted.</p>
                                             </div>
-                                            <p className="leading-relaxed">Contact info is partially hidden. Unlock to start coordinating your journey.</p>
-                                        </div>
-                                        <Button className="w-full bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-lg shadow-emerald-200/50 h-11" onClick={() => unlockMutation.mutate(match.id)}>
-                                            Unlock Interaction ($10.00)
-                                        </Button>
+                                        )}
                                     </div>
                                 )}
 
                                 <div className="pt-6 border-t border-border/10 mt-auto">
-                                    <Button variant="ghost" className="w-full text-sm text-primary hover:bg-primary/5 hover:text-primary rounded-lg h-9" asChild>
-                                        <Link href={`/app/chat?matchId=${match.id}`}>
-                                            <MessageCircle className="mr-2 h-4 w-4" /> Open Messenger
-                                        </Link>
-                                    </Button>
+                                    {match.status === 'Accepted' ? (
+                                        <Button variant="ghost" className="w-full text-sm text-primary hover:bg-primary/5 hover:text-primary rounded-lg h-9" asChild>
+                                            <Link href={`/app/chat?matchId=${match.id}`}>
+                                                <MessageCircle className="mr-2 h-4 w-4" /> Open Messenger
+                                            </Link>
+                                        </Button>
+                                    ) : (
+                                        <Button variant="ghost" className="w-full text-sm text-muted-foreground rounded-lg h-9" disabled>
+                                            <MessageCircle className="mr-2 h-4 w-4" /> Messenger locked
+                                        </Button>
+                                    )}
                                 </div>
                             </CardContent>
                         </Card>
@@ -147,4 +202,8 @@ export default function MatchesPage() {
             )}
         </div>
     );
+}
+
+function isProfileComplete(profile: any) {
+    return Boolean(profile.displayName && profile.ageRange && profile.languages?.length);
 }

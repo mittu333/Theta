@@ -34,6 +34,17 @@ public class ChatsController : ControllerBase
     [HttpPost("{id}/messages")]
     public async Task<ActionResult<MessageDto>> SendMessage(int id, SendMessageDto request)
     {
-        return Ok(await _chatService.SendMessageAsync(id, _currentUser.UserId!, request));
+        try
+        {
+            return Ok(await _chatService.SendMessageAsync(id, _currentUser.UserId!, request));
+        }
+        catch (Theta.Application.Common.Exceptions.MessageBlockedException ex)
+        {
+            return BadRequest(new { error = "MESSAGE_BLOCKED", reason = ex.Reason });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }

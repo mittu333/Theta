@@ -9,6 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { fetchFromApi } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSearchParams } from "next/navigation";
 
 const schema = z.object({
     name: z.string().min(2),
@@ -17,6 +18,7 @@ const schema = z.object({
 });
 
 export default function RegisterPage() {
+    const searchParams = useSearchParams();
     const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof schema>>({
         resolver: zodResolver(schema),
     });
@@ -26,9 +28,17 @@ export default function RegisterPage() {
         try {
             const response = await fetchFromApi('/auth/register', {
                 method: 'POST',
-                body: JSON.stringify(data),
+                body: JSON.stringify({
+                    email: data.email,
+                    password: data.password,
+                    fullName: data.name,
+                }),
             });
-            login(response.token, response.user);
+            login(response.token, response.refreshToken, {
+                id: response.id,
+                name: response.fullName,
+                email: response.email,
+            }, searchParams.get("redirect") || undefined);
         } catch (error: any) {
             console.error("Registration failed:", error.message);
         }

@@ -9,4 +9,5 @@ public class ApplicationUser : IdentityUser
     public bool IsVerified { get; set; } = false;
     public decimal TrustScore { get; set; } = 50.0m; // Start at neutral 50
     public string? ProfileImageUrl { get; set; }
+    public bool IsBanned { get; set; } = false;
 }
