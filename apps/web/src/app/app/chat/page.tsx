@@ -16,7 +16,7 @@ export default function ChatPage() {
     const [selectedChatId, setSelectedChatId] = useState<number | null>(null);
     const searchParams = useSearchParams();
 
-    const { data: chats } = useQuery<any[]>({
+    const { data: chats, isLoading, isError } = useQuery<any[]>({
         queryKey: ['chats'],
         queryFn: () => fetchFromApi('/v1/chats')
     });
@@ -29,10 +29,19 @@ export default function ChatPage() {
     }, [searchParams, chats]);
 
     return (
-        <div className="flex h-[calc(100vh-8rem)] rounded-xl border bg-card text-card-foreground shadow overflow-hidden">
+        <div className="flex h-[calc(100vh-20rem)] rounded-xl border bg-card text-card-foreground shadow overflow-hidden">
             <div className="w-80 border-r flex flex-col">
                 <div className="p-4 border-b font-semibold bg-muted/20">Messages</div>
                 <div className="flex-1 overflow-y-auto">
+                    {isLoading && (
+                        <div className="p-4 text-sm text-muted-foreground">Loading conversations...</div>
+                    )}
+                    {isError && (
+                        <div className="p-4 text-sm text-red-600">Unable to load messages.</div>
+                    )}
+                    {!isLoading && chats?.length === 0 && (
+                        <div className="p-4 text-sm text-muted-foreground">No messages yet.</div>
+                    )}
                     {chats?.map(chat => (
                         <div
                             key={chat.id}
@@ -41,6 +50,7 @@ export default function ChatPage() {
                                 "p-4 border-b cursor-pointer hover:bg-muted/50 transition-colors",
                                 selectedChatId === chat.id && "bg-muted"
                             )}
+                            data-testid="chat-thread"
                         >
                             <div className="font-medium">{chat.otherUserName}</div>
                             <div className="text-sm text-muted-foreground truncate">{chat.lastMessage}</div>
@@ -125,7 +135,7 @@ function ChatWindow({ chatId }: { chatId: number }) {
                         placeholder="Type a message..."
                         className="flex-1"
                     />
-                    <Button type="submit" size="icon" disabled={sendMutation.isPending}>
+                    <Button type="submit" size="icon" aria-label="Send message" disabled={sendMutation.isPending}>
                         <Send className="h-4 w-4" />
                     </Button>
                 </form>

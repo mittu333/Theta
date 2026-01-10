@@ -19,12 +19,14 @@ public class ChatService : IChatService
     {
         // Find chats where current user is Traveler OR Companion
         var chats = await _context.Chats
+            .AsNoTracking()
             .Include(c => c.Match)
             .ThenInclude(m => m.Trip)
             .Include(c => c.Match)
             .ThenInclude(m => m.Companion)
             .Where(c => c.Match.CompanionId == userId || c.Match.Trip.UserId == userId)
             .OrderByDescending(c => c.CreatedAt)
+            .Take(100)
             .ToListAsync();
 
         var result = new List<ChatDto>();

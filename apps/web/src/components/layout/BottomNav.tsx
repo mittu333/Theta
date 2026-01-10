@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Home, Map, MessageCircle, Users, Menu } from "lucide-react";
+import { Map, MessageCircle, Users, Menu, Compass } from "lucide-react";
 
 export function BottomNav() {
     const pathname = usePathname();
 
     const items = [
-        { href: "/app", icon: Home, label: "Home" },
+        { href: "/explore", icon: Compass, label: "Explore" },
         { href: "/app/trips", icon: Map, label: "Trips" },
         { href: "/app/matches", icon: Users, label: "Matches" },
-        { href: "/app/chat", icon: MessageCircle, label: "Chat" },
-        { href: "/app/profile", icon: Menu, label: "Menu" },
+        { href: "/app/messages", icon: MessageCircle, label: "Messages" },
+        { href: "/app/profile", icon: Menu, label: "Profile" },
     ];
 
     return (

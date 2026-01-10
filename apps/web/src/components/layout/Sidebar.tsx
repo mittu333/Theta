@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Home, Map, MessageCircle, Users, Settings } from "lucide-react";
+import { Home, Map, MessageCircle, Users, Settings, UserRound, Compass } from "lucide-react";
 
 interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> { }
 
@@ -12,10 +12,12 @@ export function Sidebar({ className }: SidebarProps) {
     const pathname = usePathname();
 
     const items = [
-        { href: "/app", icon: Home, label: "Feed" },
+        { href: "/explore", icon: Compass, label: "Explore" },
+        { href: "/app/dashboard", icon: Home, label: "Dashboard" },
         { href: "/app/trips", icon: Map, label: "My Trips" },
         { href: "/app/matches", icon: Users, label: "Matches" },
-        { href: "/app/chat", icon: MessageCircle, label: "Messages" },
+        { href: "/app/messages", icon: MessageCircle, label: "Messages" },
+        { href: "/app/contacts", icon: UserRound, label: "Contacts" },
     ];
 
     const secondaryItems = [

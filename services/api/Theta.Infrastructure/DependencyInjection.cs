@@ -26,7 +26,15 @@ public static class DependencyInjection
                 connectionString,
                 b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
 
-        services.AddIdentity<ApplicationUser, IdentityRole>(options => options.SignIn.RequireConfirmedAccount = false)
+        services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.SignIn.RequireConfirmedAccount = false;
+                options.Password.RequiredLength = 6;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+            })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
@@ -38,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<IMatchService, Services.MatchService>();
         services.AddScoped<IChatService, Services.ChatService>();
         services.AddScoped<IFeatureFlagService, Services.FeatureFlagService>();
+        services.AddSingleton<IAirportCatalog, Services.AirportCatalog>();
         services.AddHttpContextAccessor();
 
         services.AddAuthentication(options =>

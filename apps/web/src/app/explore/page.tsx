@@ -1,14 +1,13 @@
 ﻿"use client";
 
-import { useMemo, useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { fetchFromApi } from "@/lib/api";
 import { buildExploreParams, parseExploreFilters } from "@/lib/filters";
-import { createDebouncedCallback } from "@/lib/debounce";
-import { AIRPORTS, filterAirports } from "@/lib/airports";
+import { filterAirports, formatAirportLabel, getAirportByCode, isValidAirportCode } from "@/lib/airports";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,8 +25,6 @@ export default function ExplorePage() {
     const params = useSearchParams();
     const { user } = useAuth();
     const loadMoreRef = useRef<HTMLDivElement | null>(null);
-    const debouncedApplyRef = useRef<ReturnType<typeof createDebouncedCallback> | null>(null);
-
     const initialFilters = useMemo(() => parseExploreFilters(params), [params]);
     const [localFilters, setLocalFilters] = useState({
         from: initialFilters.from ?? "",
@@ -53,31 +50,19 @@ export default function ExplorePage() {
     }, [filters, params]);
 
     const applyFilters = (immediate?: boolean) => {
-        const run = () => {
-            const next = buildExploreParams({
-                from: localFilters.from || undefined,
-                to: localFilters.to || undefined,
-                start: localFilters.start || undefined,
-                end: localFilters.end || undefined
-            });
-            if (sort) next.set("sort", sort);
-            router.push(`/explore?${next.toString()}`);
-        };
-        if (immediate) {
-            run();
-        } else {
-            if (!debouncedApplyRef.current) {
-                debouncedApplyRef.current = createDebouncedCallback(run, 400);
-            }
-            debouncedApplyRef.current();
-        }
+        const next = buildExploreParams({
+            from: localFilters.from || undefined,
+            to: localFilters.to || undefined,
+            start: localFilters.start || undefined,
+            end: localFilters.end || undefined
+        });
+        if (sort) next.set("sort", sort);
+        router.push(`/explore?${next.toString()}`);
     };
 
     useEffect(() => {
-        applyFilters(false);
-        return () => {
-            debouncedApplyRef.current?.cancel();
-        };
+        const timer = setTimeout(() => applyFilters(true), 400);
+        return () => clearTimeout(timer);
     }, [localFilters, sort]);
 
     const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage, isError, refetch } = useInfiniteQuery({
@@ -193,20 +178,16 @@ export default function ExplorePage() {
                         <Card className="mt-8 border border-slate-800/50 bg-slate-900/70 backdrop-blur">
                             <CardContent className="p-4 md:p-6">
                                 <div className="grid gap-3 md:grid-cols-[1.1fr_1.1fr_1fr_1fr_auto]">
-                                    <Input
-                                        aria-label="From airport"
-                                        placeholder="From airport"
+                                    <AirportAutocomplete
+                                        label="From airport"
                                         value={localFilters.from}
-                                        list="airport-list"
-                                        onChange={e => updateLocalFilter("from", e.target.value.toUpperCase())}
+                                        onChange={value => updateLocalFilter("from", value)}
                                         className="bg-slate-950/70 border-slate-800 text-white"
                                     />
-                                    <Input
-                                        aria-label="To airport"
-                                        placeholder="To airport"
+                                    <AirportAutocomplete
+                                        label="To airport"
                                         value={localFilters.to}
-                                        list="airport-list"
-                                        onChange={e => updateLocalFilter("to", e.target.value.toUpperCase())}
+                                        onChange={value => updateLocalFilter("to", value)}
                                         className="bg-slate-950/70 border-slate-800 text-white"
                                     />
                                     <Input
@@ -227,11 +208,6 @@ export default function ExplorePage() {
                                         Search
                                     </Button>
                                 </div>
-                                <datalist id="airport-list">
-                                    {(filterAirports(`${localFilters.from} ${localFilters.to}`).length ? filterAirports(`${localFilters.from} ${localFilters.to}`) : AIRPORTS).map(airport => (
-                                        <option key={airport.code} value={airport.code}>{airport.name}</option>
-                                    ))}
-                                </datalist>
                                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-200/80">
                                     {localFilters.from && <Chip label={`From ${localFilters.from}`} onClear={() => updateLocalFilter("from", "")} />}
                                     {localFilters.to && <Chip label={`To ${localFilters.to}`} onClear={() => updateLocalFilter("to", "")} />}
@@ -262,6 +238,7 @@ export default function ExplorePage() {
                                 <select
                                     value={sort}
                                     onChange={e => setSort(e.target.value)}
+                                    aria-label="Sort trips"
                                     className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm"
                                 >
                                     {SORT_OPTIONS.map(option => (
@@ -431,6 +408,117 @@ function Chip({ label, onClear }: { label: string; onClear: () => void }) {
         >
             {label} ✕
         </button>
+    );
+}
+
+function AirportAutocomplete({
+    label,
+    value,
+    onChange,
+    className
+}: {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    className?: string;
+}) {
+    const [query, setQuery] = useState(value);
+    const [open, setOpen] = useState(false);
+    const [activeIndex, setActiveIndex] = useState(0);
+    const options = useMemo(() => filterAirports(query).slice(0, 12), [query]);
+
+    useEffect(() => {
+        setQuery(value);
+    }, [value]);
+
+    const selectOption = (code: string) => {
+        onChange(code.toUpperCase());
+        setQuery(code.toUpperCase());
+        setOpen(false);
+    };
+
+    const handleBlur = () => {
+        setTimeout(() => {
+            setOpen(false);
+            const trimmed = query.trim();
+            if (!trimmed) {
+                onChange("");
+                return;
+            }
+            const code = trimmed.toUpperCase();
+            if (isValidAirportCode(code)) {
+                onChange(code);
+                setQuery(code);
+                return;
+            }
+            onChange("");
+            setQuery("");
+        }, 120);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+            setOpen(true);
+            return;
+        }
+        if (!open) return;
+
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setActiveIndex(index => Math.min(index + 1, options.length - 1));
+        } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setActiveIndex(index => Math.max(index - 1, 0));
+        } else if (event.key === "Enter") {
+            event.preventDefault();
+            if (options[activeIndex]) {
+                selectOption(options[activeIndex].code);
+            } else if (isValidAirportCode(query)) {
+                selectOption(query);
+            }
+        }
+    };
+
+    const helper = value ? getAirportByCode(value) : null;
+
+    return (
+        <div className="relative">
+            <Input
+                aria-label={label}
+                placeholder={label}
+                value={query}
+                onFocus={() => setOpen(true)}
+                onBlur={handleBlur}
+                onChange={event => {
+                    setQuery(event.target.value);
+                    setOpen(true);
+                    setActiveIndex(0);
+                }}
+                onKeyDown={handleKeyDown}
+                className={className}
+            />
+            {helper && !open && (
+                <div className="mt-1 text-xs text-slate-400">{formatAirportLabel(helper)}</div>
+            )}
+            {open && options.length > 0 && (
+                <div className="absolute z-20 mt-2 w-full rounded-md border border-slate-800 bg-slate-950 shadow-lg">
+                    {options.map((airport, index) => (
+                        <button
+                            key={airport.code}
+                            type="button"
+                            onMouseDown={event => event.preventDefault()}
+                            onClick={() => selectOption(airport.code)}
+                            className={`flex w-full items-start gap-2 px-3 py-2 text-left text-xs ${
+                                index === activeIndex ? "bg-slate-800 text-white" : "text-slate-200"
+                            }`}
+                        >
+                            <span className="min-w-[36px] font-semibold">{airport.code}</span>
+                            <span className="leading-snug">{formatAirportLabel(airport)}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
     );
 }
 

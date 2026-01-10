@@ -18,7 +18,7 @@ export default function EditProfilePage() {
     });
 
     useEffect(() => {
-        fetchFromApi('/profiles/me').then(data => {
+        fetchFromApi('/v1/profiles/me').then(data => {
             setFormData({
                 displayName: data.displayName || '',
                 bio: data.bio || '',
@@ -36,7 +36,7 @@ export default function EditProfilePage() {
         setLoading(true);
 
         try {
-            await fetchFromApi('/profiles', {
+            await fetchFromApi('/v1/profiles', {
                 method: 'POST',
                 body: JSON.stringify({
                     ...formData,
@@ -46,7 +46,7 @@ export default function EditProfilePage() {
                     languages: formData.languages.split(',').map(s => s.trim()).filter(s => s)
                 })
             });
-            router.push('/dashboard');
+            router.push('/app/dashboard');
         } catch (err) {
             alert('Failed to update profile');
         } finally {
@@ -61,8 +61,9 @@ export default function EditProfilePage() {
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Display Name</label>
+                        <label htmlFor="displayName" className="block text-sm font-medium text-slate-700 mb-1">Display Name</label>
                         <input
+                            id="displayName"
                             type="text"
                             className="w-full px-4 py-2 border rounded-lg"
                             placeholder="Your name"
@@ -73,8 +74,9 @@ export default function EditProfilePage() {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Bio</label>
+                        <label htmlFor="bio" className="block text-sm font-medium text-slate-700 mb-1">Bio</label>
                         <textarea
+                            id="bio"
                             rows={4}
                             className="w-full px-4 py-2 border rounded-lg"
                             placeholder="Tell us about yourself..."
@@ -84,8 +86,9 @@ export default function EditProfilePage() {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Languages Spoken (comma separated)</label>
+                        <label htmlFor="languages" className="block text-sm font-medium text-slate-700 mb-1">Languages Spoken (comma separated)</label>
                         <input
+                            id="languages"
                             type="text"
                             className="w-full px-4 py-2 border rounded-lg"
                             placeholder="English, Hindi, Spanish"
@@ -95,8 +98,9 @@ export default function EditProfilePage() {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Age Range</label>
+                        <label htmlFor="ageRange" className="block text-sm font-medium text-slate-700 mb-1">Age Range</label>
                         <input
+                            id="ageRange"
                             type="text"
                             className="w-full px-4 py-2 border rounded-lg"
                             placeholder="18-25, 26-35, 36-50"
@@ -107,8 +111,9 @@ export default function EditProfilePage() {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Contact Phone (optional)</label>
+                        <label htmlFor="contactPhone" className="block text-sm font-medium text-slate-700 mb-1">Contact Phone (optional)</label>
                         <input
+                            id="contactPhone"
                             type="tel"
                             className="w-full px-4 py-2 border rounded-lg"
                             placeholder="+1 555 123 4567"
@@ -118,8 +123,9 @@ export default function EditProfilePage() {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Profile Image URL (optional)</label>
+                        <label htmlFor="profileImageUrl" className="block text-sm font-medium text-slate-700 mb-1">Profile Image URL (optional)</label>
                         <input
+                            id="profileImageUrl"
                             type="url"
                             className="w-full px-4 py-2 border rounded-lg"
                             placeholder="https://..."

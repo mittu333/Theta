@@ -21,16 +21,18 @@ test("explore feed shows default, filtered, and empty states with screenshots", 
     await page.screenshot({ path: path.join(screenshotDir, "explore-default.png"), fullPage: true });
 
     await page.getByLabel("From airport").fill("HYD");
+    await page.getByLabel("From airport").press("Enter");
     await page.getByLabel("To airport").fill("JFK");
+    await page.getByLabel("To airport").press("Enter");
     await page.getByLabel("Start date").fill("2026-01-01");
     await page.getByLabel("End date").fill("2026-01-31");
     await page.getByRole("button", { name: "Search" }).click();
 
     await expect(page.getByTestId("trip-card").first()).toBeVisible();
-    await page.screenshot({ path: path.join(screenshotDir, "explore-filtered-hyd-jfk.png"), fullPage: true });
+    await page.screenshot({ path: path.join(screenshotDir, "explore-filtered.png"), fullPage: true });
 
-    await page.getByLabel("From airport").fill("AAA");
-    await page.getByLabel("To airport").fill("ZZZ");
+    await page.getByLabel("Start date").fill("2032-01-01");
+    await page.getByLabel("End date").fill("2032-01-05");
     await page.getByRole("button", { name: "Search" }).click();
     await expect(page.getByText("No trips match these filters")).toBeVisible();
     await page.screenshot({ path: path.join(screenshotDir, "explore-empty-state.png"), fullPage: true });

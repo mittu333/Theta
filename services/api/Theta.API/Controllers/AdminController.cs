@@ -27,14 +27,16 @@ public class AdminController : ControllerBase
         var matches = await _context.Matches.CountAsync();
         var payments = await _context.Payments.SumAsync(p => p.Amount);
 
-        return Ok(new { Users = users, Trips = trips, Matches = matches, Revenue = payments });
+        return Ok(new { users, trips, matches, revenue = payments });
     }
 
     [HttpGet("users")]
     public async Task<ActionResult> GetUsers()
     {
         var users = await _context.Users
-            .Select(u => new { u.Id, u.Email, u.FullName, u.IsBanned, u.IsVerified, u.TrustScore })
+            .OrderByDescending(u => u.CreatedAt)
+            .Take(50)
+            .Select(u => new { id = u.Id, email = u.Email, fullName = u.FullName, isBanned = u.IsBanned, isVerified = u.IsVerified, trustScore = u.TrustScore })
             .ToListAsync();
         return Ok(users);
     }

@@ -120,7 +120,7 @@ public class TripService : ITripService
             UserId = userId,
             OriginAirport = request.FromAirport, // Map From -> Origin
             DestinationAirport = request.ToAirport, // Map To -> Destination
-            TravelDate = request.WindowStart, // Simplified mapping
+            TravelDate = NormalizeDate(request.WindowStart), // Simplified mapping
             OfferAmount = request.OfferAmount,
             Notes = request.Notes,
             Status = TravelStatus.Open,

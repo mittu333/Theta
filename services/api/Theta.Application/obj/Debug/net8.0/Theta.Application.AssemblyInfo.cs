@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Theta.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2256f4c89f327de40251a6e0c9dcb50fd6de4a93")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+18bbbeff8a00168de75ba40963ba5809b5422a27")]
 [assembly: System.Reflection.AssemblyProductAttribute("Theta.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Theta.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

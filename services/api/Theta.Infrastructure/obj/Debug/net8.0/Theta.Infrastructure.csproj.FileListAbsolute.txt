@@ -16,3 +16,4 @@ C:\Users\Mouni\Theta\Theta\services\api\Theta.Infrastructure\obj\Debug\net8.0\Th
 C:\Users\Mouni\Theta\Theta\services\api\Theta.Infrastructure\obj\Debug\net8.0\refint\Theta.Infrastructure.dll
 C:\Users\Mouni\Theta\Theta\services\api\Theta.Infrastructure\obj\Debug\net8.0\Theta.Infrastructure.pdb
 C:\Users\Mouni\Theta\Theta\services\api\Theta.Infrastructure\obj\Debug\net8.0\ref\Theta.Infrastructure.dll
+C:\Users\Mouni\Theta\Theta\services\api\Theta.Infrastructure\bin\Debug\net8.0\Data\airports.json

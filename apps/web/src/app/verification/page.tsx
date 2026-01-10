@@ -37,7 +37,7 @@ export default function VerificationPage() {
                     </div>
                     <h2 className="text-2xl font-semibold mb-2 text-slate-800">Verification Pending</h2>
                     <p className="text-slate-600 mb-6">Your ID has been uploaded successfully. Our team will review it shortly.</p>
-                    <Link href="/dashboard" className="block w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition-colors">
+                    <Link href="/app/dashboard" className="block w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition-colors">
                         Go to Dashboard
                     </Link>
                 </div>

@@ -7,7 +7,7 @@ test("feature flags off disable paid flows", async ({ page, request }) => {
     expect(flags.paymentsEnabled).toBeFalsy();
 
     await loginViaUi(page, "traveler@demo.com", "Demo123!", "/app/matches");
-    await expect(page.getByText("Payments coming soon")).toBeVisible();
+    await expect(page.getByText("Payments coming soon").first()).toBeVisible();
 
     const travelerLogin = await apiLogin(request, "traveler@demo.com", "Demo123!");
     const paidRes = await request.post(`${API_BASE_URL}/payments/checkout`, {

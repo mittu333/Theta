@@ -21,4 +21,11 @@
     <ProjectReference Include="..\Theta.Infrastructure\Theta.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\Theta.Infrastructure\Data\airports.json">
+      <Link>Data\airports.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

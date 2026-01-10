@@ -138,3 +138,4 @@ C:\Users\Mouni\Theta\Theta\services\api\Theta.API\obj\Debug\net8.0\refint\Theta.
 C:\Users\Mouni\Theta\Theta\services\api\Theta.API\obj\Debug\net8.0\Theta.API.pdb
 C:\Users\Mouni\Theta\Theta\services\api\Theta.API\obj\Debug\net8.0\Theta.API.genruntimeconfig.cache
 C:\Users\Mouni\Theta\Theta\services\api\Theta.API\obj\Debug\net8.0\ref\Theta.API.dll
+C:\Users\Mouni\Theta\Theta\services\api\Theta.API\bin\Debug\net8.0\Data\airports.json

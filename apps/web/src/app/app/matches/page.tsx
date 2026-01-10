@@ -39,9 +39,13 @@ export default function MatchesPage() {
 
     const acceptMutation = useMutation({
         mutationFn: (id: number) => fetchFromApi(`/v1/matches/${id}/accept`, { method: 'POST' }),
-        onSuccess: () => {
+        onSuccess: async () => {
             queryClient.invalidateQueries({ queryKey: ['matches'] });
-            if (profile && !isProfileComplete(profile)) {
+            const profileData = await queryClient.fetchQuery({
+                queryKey: ['profile'],
+                queryFn: () => fetchFromApi('/v1/profiles/me')
+            });
+            if (profileData && !isProfileComplete(profileData)) {
                 router.push('/onboarding/profile');
             }
         }
@@ -185,7 +189,7 @@ export default function MatchesPage() {
                                 <div className="pt-6 border-t border-border/10 mt-auto">
                                     {match.status === 'Accepted' ? (
                                         <Button variant="ghost" className="w-full text-sm text-primary hover:bg-primary/5 hover:text-primary rounded-lg h-9" asChild>
-                                            <Link href={`/app/chat?matchId=${match.id}`}>
+                                            <Link href={`/app/messages?matchId=${match.id}`}>
                                                 <MessageCircle className="mr-2 h-4 w-4" /> Open Messenger
                                             </Link>
                                         </Button>

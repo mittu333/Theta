@@ -1,10 +1,11 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdSlot } from "@/components/ads/AdSlot";
 
 export function RightPanel() {
     return (
-        <aside className="hidden xl:block w-72 pr-4 pt-6">
+        <aside className="hidden xl:block w-72 pr-4 pt-6 space-y-6">
             <Card className="rounded-2xl shadow-sm">
                 <CardHeader>
                     <CardTitle className="text-sm">Suggested Companions</CardTitle>
@@ -24,6 +25,12 @@ export function RightPanel() {
                     </div>
                 </CardContent>
             </Card>
+
+            <AdSlot
+                id="right-rail"
+                sizeLabel="300x600"
+                positionLabel="right rail"
+            />
         </aside>
     );
 }

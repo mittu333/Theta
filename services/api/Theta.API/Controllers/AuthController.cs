@@ -13,12 +13,14 @@ public class AuthController : ControllerBase
     private readonly IAuthService _authService;
     private readonly ApplicationDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly ILogger<AuthController> _logger;
 
-    public AuthController(IAuthService authService, ApplicationDbContext context, ICurrentUserService currentUser)
+    public AuthController(IAuthService authService, ApplicationDbContext context, ICurrentUserService currentUser, ILogger<AuthController> logger)
     {
         _authService = authService;
         _context = context;
         _currentUser = currentUser;
+        _logger = logger;
     }
 
     [HttpPost("login")]
@@ -31,6 +33,7 @@ public class AuthController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogWarning(ex, "Login failed for {Email}", request.Email);
             return BadRequest(new { message = ex.Message });
         }
     }
@@ -45,6 +48,7 @@ public class AuthController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogWarning(ex, "Registration failed for {Email}", request.Email);
             return BadRequest(new { message = ex.Message });
         }
     }
@@ -70,6 +74,7 @@ public class AuthController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogWarning(ex, "Refresh token failed");
             return BadRequest(new { message = ex.Message });
         }
     }

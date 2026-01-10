@@ -65,6 +65,17 @@ public class ExploreStatsDto
     public List<PopularRouteDto> PopularRoutes { get; set; } = new();
 }
 
+public class ContactDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
+    public string AgeRange { get; set; } = string.Empty;
+    public List<string> Languages { get; set; } = new();
+    public bool IsVerified { get; set; }
+    public decimal TrustScore { get; set; }
+    public string? AvatarUrl { get; set; }
+}
+
 public class MatchDto
 {
     public int Id { get; set; }

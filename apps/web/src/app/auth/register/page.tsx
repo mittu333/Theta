@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -22,11 +23,13 @@ export default function RegisterPage() {
     const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof schema>>({
         resolver: zodResolver(schema),
     });
+    const [formError, setFormError] = useState<string | null>(null);
 
     const { login } = useAuth();
     const onSubmit = async (data: z.infer<typeof schema>) => {
         try {
-            const response = await fetchFromApi('/auth/register', {
+            setFormError(null);
+            const response = await fetchFromApi('/v1/auth/register', {
                 method: 'POST',
                 body: JSON.stringify({
                     email: data.email,
@@ -34,13 +37,14 @@ export default function RegisterPage() {
                     fullName: data.name,
                 }),
             });
+            const redirectTarget = searchParams.get("returnUrl") || searchParams.get("redirect") || undefined;
             login(response.token, response.refreshToken, {
                 id: response.id,
                 name: response.fullName,
                 email: response.email,
-            }, searchParams.get("redirect") || undefined);
+            }, redirectTarget);
         } catch (error: any) {
-            console.error("Registration failed:", error.message);
+            setFormError(error.message || "Registration failed");
         }
     };
 
@@ -66,6 +70,7 @@ export default function RegisterPage() {
                             {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
                         </div>
                         <Button className="w-full" type="submit">Sign Up</Button>
+                        {formError && <p className="text-xs text-destructive">{formError}</p>}
                     </form>
                     <div className="mt-4 text-center text-sm">
                         Already have an account? <Link href="/auth/login" className="underline">Sign in</Link>

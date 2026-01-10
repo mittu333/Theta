@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchFromApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -18,9 +18,19 @@ interface Trip {
 }
 
 export default function TripsPage() {
-    const { data: trips, isLoading } = useQuery<Trip[]>({
+    const queryClient = useQueryClient();
+    const { data: trips, isLoading, isError } = useQuery<Trip[]>({
         queryKey: ['trips'],
         queryFn: () => fetchFromApi('/v1/trips')
+    });
+
+    const statusMutation = useMutation({
+        mutationFn: ({ id, status }: { id: number; status: string }) =>
+            fetchFromApi(`/v1/trips/${id}/status`, {
+                method: "PUT",
+                body: JSON.stringify(status)
+            }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['trips'] })
     });
 
     return (
@@ -43,6 +53,15 @@ export default function TripsPage() {
                         <div key={i} className="h-32 w-full bg-muted/50 animate-pulse rounded-xl border border-border/50" />
                     ))}
                 </div>
+            ) : isError ? (
+                <Card className="border border-red-200 bg-red-50 text-center py-10">
+                    <CardContent className="space-y-3">
+                        <p className="text-sm text-red-700">Unable to load your trips right now.</p>
+                        <Button variant="outline" onClick={() => queryClient.invalidateQueries({ queryKey: ['trips'] })}>
+                            Retry
+                        </Button>
+                    </CardContent>
+                </Card>
             ) : (!trips || trips.length === 0) ? (
                 <Card className="border-none shadow-none bg-muted/20 text-center py-20 px-6 rounded-3xl">
                     <CardContent className="space-y-4">
@@ -61,7 +80,7 @@ export default function TripsPage() {
             ) : (
                 <div className="grid gap-4">
                     {trips?.map((trip) => (
-                        <Card key={trip.id} className="group border-none shadow-sm hover:shadow-md transition-all duration-300 ring-1 ring-border/5">
+                        <Card key={trip.id} className="group border-none shadow-sm hover:shadow-md transition-all duration-300 ring-1 ring-border/5" data-testid="trip-card">
                             <CardContent className="p-0">
                                 <div className="p-6 flex flex-col md:flex-row md:items-center gap-6">
                                     <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center group-hover:bg-primary/10 transition-colors">
@@ -81,13 +100,37 @@ export default function TripsPage() {
                                             })}
                                         </p>
                                     </div>
-                                    <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-2 border-t md:border-t-0 pt-4 md:pt-0">
+                                    <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 pt-4 md:pt-0">
                                         <div className="text-2xl font-black tracking-tight text-primary">
                                             ${trip.offerAmount}
                                         </div>
                                         <Badge variant="outline" className="capitalize bg-secondary/50 text-secondary-foreground border-border/50 text-[10px] py-0 px-3 h-6 rounded-full">
                                             {trip.status}
                                         </Badge>
+                                        <div className="flex gap-2">
+                                            <Button size="sm" variant="outline" asChild>
+                                                <Link href={`/app/trips/${trip.id}`}>View</Link>
+                                            </Button>
+                                            {trip.status === "Open" ? (
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={() => statusMutation.mutate({ id: trip.id, status: "Cancelled" })}
+                                                    disabled={statusMutation.isPending}
+                                                >
+                                                    Pause
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={() => statusMutation.mutate({ id: trip.id, status: "Open" })}
+                                                    disabled={statusMutation.isPending}
+                                                >
+                                                    Resume
+                                                </Button>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </CardContent>

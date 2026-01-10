@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -22,21 +23,24 @@ export default function LoginPage() {
     const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof schema>>({
         resolver: zodResolver(schema),
     });
+    const [formError, setFormError] = useState<string | null>(null);
 
     const { login } = useAuth();
     const onSubmit = async (data: z.infer<typeof schema>) => {
         try {
-            const response = await fetchFromApi('/auth/login', {
+            setFormError(null);
+            const response = await fetchFromApi('/v1/auth/login', {
                 method: 'POST',
                 body: JSON.stringify(data),
             });
+            const redirectTarget = searchParams.get("returnUrl") || searchParams.get("redirect") || undefined;
             login(response.token, response.refreshToken, {
                 id: response.id,
                 name: response.fullName,
                 email: response.email,
-            }, searchParams.get("redirect") || undefined);
+            }, redirectTarget);
         } catch (error: any) {
-            console.error("Login failed:", error.message);
+            setFormError(error.message || "Login failed");
         }
     };
 
@@ -58,6 +62,7 @@ export default function LoginPage() {
                             {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
                         </div>
                         <Button className="w-full" type="submit">Sign In</Button>
+                        {formError && <p className="text-xs text-destructive">{formError}</p>}
                     </form>
                     <div className="mt-4 text-center text-sm">
                         Don't have an account? <Link href="/auth/register" className="underline">Sign up</Link>

@@ -12,9 +12,17 @@ test("admin can resolve flags and ban users", async ({ page, request }) => {
 
     await loginViaUi(page, "admin@demo.com", "Demo123!", "/admin");
     await expect(page.getByText("Flags Queue")).toBeVisible();
+    const resolveResponse = page.waitForResponse(resp => {
+        return resp.url().includes("/api/v1/admin/flags/") && resp.request().method() === "POST";
+    });
     await page.getByRole("button", { name: "Resolve" }).first().click();
+    await resolveResponse;
 
+    const banResponse = page.waitForResponse(resp => {
+        return resp.url().includes("/api/v1/admin/users/") && resp.request().method() === "POST";
+    });
     await page.getByRole("button", { name: "Ban" }).first().click();
+    await banResponse;
 
     const loginRes = await request.post(`${API_BASE_URL}/auth/login`, {
         data: { email: userEmail, password }

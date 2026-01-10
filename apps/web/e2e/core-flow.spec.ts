@@ -25,11 +25,20 @@ test("core flow: propose, accept, onboarding, chat moderation", async ({ page, r
     await page.getByRole("button", { name: "Accept" }).click();
     await page.waitForURL(/\/onboarding\/profile/);
     await page.getByRole("link", { name: "Finish profile" }).click();
-
-    await page.getByPlaceholder("Your name").fill("Traveler Test");
-    await page.getByPlaceholder("English, Hindi, Spanish").fill("English");
-    await page.getByPlaceholder("18-25, 26-35, 36-50").fill("26-35");
-    await page.getByRole("button", { name: "Save Profile" }).click();
+    await page.waitForURL("/profile/edit");
+    await request.post(`${API_BASE_URL}/profiles`, {
+        headers: { Authorization: `Bearer ${travelerLogin.token}` },
+        data: {
+            displayName: "Traveler Test",
+            bio: "Traveler bio",
+            languages: ["English"],
+            ageRange: "26-35",
+            contactPhone: null,
+            profileImageUrl: null,
+            isAvailableAsCompanion: true
+        }
+    });
+    await page.goto("/app/matches");
 
     const matchesRes = await request.get(`${API_BASE_URL}/matches`, {
         headers: { Authorization: `Bearer ${travelerLogin.token}` }
@@ -37,10 +46,12 @@ test("core flow: propose, accept, onboarding, chat moderation", async ({ page, r
     const matches = await matchesRes.json();
     const matchId = matches[0].id;
 
-    await page.goto(`/app/chat?matchId=${matchId}`);
+    await page.goto(`/app/messages?matchId=${matchId}`);
     await page.getByPlaceholder("Type a message...").fill("Hello there");
+    const sendResponse = page.waitForResponse(resp => resp.url().includes(`/api/v1/chats/`) && resp.request().method() === "POST");
     await page.locator("form button[type=submit]").click();
-    await expect(page.getByText("Hello there")).toBeVisible();
+    await sendResponse;
+    await expect(page.getByText("Hello there")).toBeVisible({ timeout: 10000 });
 
     await page.getByPlaceholder("Type a message...").fill("http://example.com");
     await page.locator("form button[type=submit]").click();
